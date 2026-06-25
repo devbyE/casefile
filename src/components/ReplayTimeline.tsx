@@ -13,7 +13,7 @@ interface ReplayTimelineProps {
 }
 
 export function ReplayTimeline({ steps }: ReplayTimelineProps) {
-  // Track which step of the replay is currently shown.
+  // Track which step of the replay is currently shown. 
   const [stepIndex, setStepIndex] = useState(0);
 
   // Reset to the first step whenever a different ticket is selected.
@@ -41,8 +41,8 @@ export function ReplayTimeline({ steps }: ReplayTimelineProps) {
   }
 
   return (
-    <section className="timeline">
-      <div className="timeline-progress">
+    <section className="timeline"> 
+      <div className="timeline-progress"> 
         Step {stepIndex + 1} of {steps.length}
       </div>
 
