@@ -43,7 +43,17 @@ export function ReplayTimeline({ steps }: ReplayTimelineProps) {
   return (
     <section className="timeline"> 
       <div className="timeline-progress"> 
-        Step {stepIndex + 1} of {steps.length}
+        <span>Step {stepIndex + 1} of {steps.length}</span>
+        <div className="timeline-progress-bar" aria-hidden="true">
+          {steps.map((step, index) => (
+            <span
+              key={`${step.label}-${index}`}
+              className={`timeline-segment ${
+                index <= stepIndex ? "timeline-segment-active" : ""
+              }`}
+            />
+          ))}
+        </div>
       </div>
 
       <div className="timeline-step">
