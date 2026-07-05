@@ -18,7 +18,7 @@ export function TicketDetails({ ticket }: TicketDetailsProps) {
   if (!ticket) {
     return (
       <section className="ticket-details ticket-details-empty">
-        <p>Select a ticket to view the full investigation.</p>
+        <p>Select a case to view the investigation.</p>
       </section>
     );
   }
