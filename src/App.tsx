@@ -11,12 +11,16 @@ import { bugTickets } from "./data/bugTickets";
 import { AppHeader } from "./components/AppHeader";
 import { TicketList } from "./components/TicketList";
 import { TicketDetails } from "./components/TicketDetails";
+import { BoardView } from "./components/BoardView";
 import "./App.css";
+
+type CaseView = "list" | "board";
 
 export default function App() {
   // Default to the first ticket so the detail panel is never empty on load.
   const [selectedId, setSelectedId] = useState(bugTickets[0].id);
   const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [caseView, setCaseView] = useState<CaseView>("list");
 
   // Find the full ticket object that matches the selected id.
   const selectedTicket = bugTickets.find((ticket) => ticket.id === selectedId);
@@ -35,6 +39,11 @@ export default function App() {
     setTheme((currentTheme) => (currentTheme === "light" ? "dark" : "light"));
   }
 
+  function selectFromBoard(id: string) {
+    setSelectedId(id);
+    setCaseView("list");
+  }
+
   return (
     <div className="app" data-theme={theme}>
       <AppHeader theme={theme} onToggleTheme={toggleTheme} />
@@ -47,18 +56,43 @@ export default function App() {
             <span className="stats-count">{count}</span>
           </span>
         ))}
+        <div className="view-toggle" aria-label="Case view">
+          <button
+            type="button"
+            className={`view-toggle-button ${
+              caseView === "list" ? "view-toggle-button-active" : ""
+            }`}
+            onClick={() => setCaseView("list")}
+            aria-pressed={caseView === "list"}
+          >
+            List
+          </button>
+          <button
+            type="button"
+            className={`view-toggle-button ${
+              caseView === "board" ? "view-toggle-button-active" : ""
+            }`}
+            onClick={() => setCaseView("board")}
+            aria-pressed={caseView === "board"}
+          >
+            Board
+          </button>
+        </div>
       </section>
-      <main className="app-main">
-        <TicketList
-          tickets={bugTickets}
-          selectedId={selectedId}
-          onSelect={setSelectedId}
-        />
-        <TicketDetails ticket={selectedTicket} />
+      <main className={`app-main ${caseView === "board" ? "app-main-board" : ""}`}>
+        {caseView === "list" ? (
+          <>
+            <TicketList
+              tickets={bugTickets}
+              selectedId={selectedId}
+              onSelect={setSelectedId}
+            />
+            <TicketDetails ticket={selectedTicket} />
+          </>
+        ) : (
+          <BoardView tickets={bugTickets} onSelectCase={selectFromBoard} />
+        )}
       </main>
-      <footer className="app-footer">
-        Built with React, TypeScript, and Vite.
-      </footer>
     </div>
   );
 }
