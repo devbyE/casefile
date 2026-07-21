@@ -7,6 +7,7 @@
 
 import type { BugTicket, TicketStatus } from "../types/bugTicket";
 import { SeverityBadge } from "./SeverityBadge";
+import { AiGeneratedBadge } from "./AiGeneratedBadge";
 
 interface BoardViewProps {
   tickets: BugTicket[];
@@ -48,6 +49,7 @@ export function BoardView({ tickets, onSelectCase }: BoardViewProps) {
                   <span className="board-card-title">{ticket.title}</span>
                   <span className="board-card-badges">
                     <SeverityBadge severity={ticket.severity} />
+                    {ticket.aiGenerated && <AiGeneratedBadge />}
                   </span>
                 </button>
               ))}
