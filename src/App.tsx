@@ -16,6 +16,7 @@ import { BoardView } from "./components/BoardView";
 import "./App.css";
 
 type CaseView = "list" | "board";
+type GenerationStage = "idle" | "analyzing" | "drafting";
 
 export default function App() {
   // Keep handwritten samples first, followed by any tickets from the AI generator.
@@ -25,9 +26,16 @@ export default function App() {
   const [selectedId, setSelectedId] = useState(allTickets[0].id);
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const [caseView, setCaseView] = useState<CaseView>("list");
+  const [demoGenerated, setDemoGenerated] = useState(false);
+  const [generationStage, setGenerationStage] = useState<GenerationStage>("idle");
+
+  // Hide generated tickets until the local demo finishes its staged reveal.
+  const visibleTickets = demoGenerated
+    ? allTickets
+    : allTickets.filter((ticket) => !ticket.aiGenerated);
 
   // Find the full ticket object that matches the selected id.
-  const selectedTicket = allTickets.find((ticket) => ticket.id === selectedId);
+  const selectedTicket = visibleTickets.find((ticket) => ticket.id === selectedId);
   const statusOrder: TicketStatus[] = [
     "open",
     "investigating",
@@ -36,8 +44,34 @@ export default function App() {
   ];
   const statusCounts = statusOrder.map((status) => ({
     status,
-    count: allTickets.filter((ticket) => ticket.status === status).length,
+    count: visibleTickets.filter((ticket) => ticket.status === status).length,
   }));
+
+  /**
+   * Runs the no-network ticket generation demo and its reset action.
+   *
+   * Author: E.W.
+   */
+  function handleGenerateTicket() {
+    if (demoGenerated) {
+      // Reset to an empty detail panel so the generated ticket is hidden again.
+      setDemoGenerated(false);
+      setSelectedId("");
+      return;
+    }
+
+    // Use two local timers to make the staged demo feel like a short generation flow.
+    setGenerationStage("analyzing");
+    setTimeout(() => {
+      setGenerationStage("drafting");
+    }, 1000);
+    setTimeout(() => {
+      setDemoGenerated(true);
+      setGenerationStage("idle");
+      setSelectedId(generatedTickets[0].id);
+      setCaseView("list");
+    }, 2000);
+  }
 
   function toggleTheme() {
     setTheme((currentTheme) => (currentTheme === "light" ? "dark" : "light"));
@@ -52,7 +86,7 @@ export default function App() {
     <div className="app" data-theme={theme}>
       <AppHeader theme={theme} onToggleTheme={toggleTheme} />
       <section className="stats-strip" aria-label="Case statistics">
-        <span className="stats-total">{allTickets.length} cases</span>
+        <span className="stats-total">{visibleTickets.length} cases</span>
         {statusCounts.map(({ status, count }) => (
           <span key={status} className="stats-item">
             <span className={`stats-dot stats-dot-${status}`} />
@@ -60,6 +94,17 @@ export default function App() {
             <span className="stats-count">{count}</span>
           </span>
         ))}
+        <button
+          type="button"
+          className="theme-toggle demo-generate-button"
+          onClick={handleGenerateTicket}
+          disabled={generationStage !== "idle"}
+          aria-busy={generationStage !== "idle"}
+        >
+          {generationStage === "analyzing" && "Analyzing failing test..."}
+          {generationStage === "drafting" && "Drafting ticket..."}
+          {generationStage === "idle" && (demoGenerated ? "Reset demo" : "Generate ticket from a failing test")}
+        </button>
         <div className="view-toggle" aria-label="Case view">
           <button
             type="button"
@@ -87,14 +132,14 @@ export default function App() {
         {caseView === "list" ? (
           <>
             <TicketList
-              tickets={allTickets}
+              tickets={visibleTickets}
               selectedId={selectedId}
               onSelect={setSelectedId}
             />
             <TicketDetails ticket={selectedTicket} />
           </>
         ) : (
-          <BoardView tickets={allTickets} onSelectCase={selectFromBoard} />
+          <BoardView tickets={visibleTickets} onSelectCase={selectFromBoard} />
         )}
       </main>
     </div>

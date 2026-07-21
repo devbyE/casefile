@@ -1,5 +1,5 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
-import { describe, expect, test } from "vitest";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { describe, expect, test, vi } from "vitest";
 import App from "../App";
 
 /**
@@ -27,24 +27,65 @@ describe("Casefile app", () => {
   });
 
   /**
-   * Verify that every seeded case and the generated case are available in the ticket list.
-   * The fifth case reflects the generated ticket loaded alongside the four samples.
+   * Verify the demo hides generated output initially, then reveals and selects it.
+   * Fake timers keep the staged local generation flow deterministic for the test.
    *
    * Author: E.W.
    */
-  test("renders all sample and generated cases in the ticket list", () => {
-    renderCasefile();
+  test("reveals the generated ticket after the local demo runs", () => {
+    vi.useFakeTimers();
 
-    const ticketList = screen.getByRole("navigation", { name: "Bug tickets" });
-    const ticketButtons = within(ticketList).getAllByRole("button");
+    try {
+      renderCasefile();
 
-    expect(ticketButtons).toHaveLength(5);
-    expect(ticketList).toHaveTextContent("BRS-001");
-    expect(ticketList).toHaveTextContent("BRS-002");
-    expect(ticketList).toHaveTextContent("BRS-003");
-    expect(ticketList).toHaveTextContent("BRS-004");
-    expect(ticketList).toHaveTextContent("DASH-0012");
-    expect(ticketList).toHaveTextContent("AI generated");
+      const initialTicketList = screen.getByRole("navigation", { name: "Bug tickets" });
+      expect(within(initialTicketList).getAllByRole("button")).toHaveLength(4);
+      expect(initialTicketList).not.toHaveTextContent("DASH-0012");
+      expect(screen.getByText("4 cases")).toBeVisible();
+
+      const generateButton = screen.getByRole("button", {
+        name: "Generate ticket from a failing test",
+      });
+      fireEvent.click(generateButton);
+
+      expect(
+        screen.getByRole("button", { name: "Analyzing failing test..." }),
+      ).toBeDisabled();
+
+      act(() => {
+        vi.advanceTimersByTime(1000);
+      });
+
+      expect(
+        screen.getByRole("button", { name: "Drafting ticket..." }),
+      ).toBeDisabled();
+
+      act(() => {
+        vi.advanceTimersByTime(1000);
+      });
+
+      const generatedTicketList = screen.getByRole("navigation", { name: "Bug tickets" });
+      expect(within(generatedTicketList).getAllByRole("button")).toHaveLength(5);
+      expect(generatedTicketList).toHaveTextContent("DASH-0012");
+      expect(screen.getByText("5 cases")).toBeVisible();
+      expect(screen.getAllByText("AI generated")).toHaveLength(2);
+      expect(
+        screen.getByRole("heading", { level: 2, name: /Dashboard total/ }),
+      ).toBeVisible();
+
+      // Switch views to confirm the revealed ticket also appears on the board.
+      fireEvent.click(screen.getByRole("button", { name: "Board" }));
+      expect(screen.getByRole("button", { name: /DASH-0012/ })).toBeVisible();
+
+      // Reset hides generated output and clears the detail selection for another run.
+      fireEvent.click(screen.getByRole("button", { name: "List" }));
+      fireEvent.click(screen.getByRole("button", { name: "Reset demo" }));
+      expect(screen.getByText("4 cases")).toBeVisible();
+      expect(screen.getByText("Select a case to view the investigation.")).toBeVisible();
+      expect(screen.queryByText("DASH-0012")).not.toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   /**
@@ -77,8 +118,8 @@ describe("Casefile app", () => {
   });
 
   /**
-   * Verify the statistics strip reports the number of loaded cases.
-   * The total includes the generated case and gives users an immediate check on queue scope.
+   * Verify the statistics strip reports the four visible sample cases initially.
+   * The generated case is excluded until the local demo is started.
    *
    * Author: E.W.
    */
@@ -87,7 +128,7 @@ describe("Casefile app", () => {
 
     const stats = screen.getByRole("region", { name: "Case statistics" });
 
-    expect(stats).toHaveTextContent("5 cases");
+    expect(stats).toHaveTextContent("4 cases");
   });
 
   /**
