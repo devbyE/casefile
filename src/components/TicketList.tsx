@@ -8,6 +8,7 @@
 import type { BugTicket } from "../types/bugTicket";
 import { StatusBadge } from "./StatusBadge";
 import { SeverityBadge } from "./SeverityBadge";
+import { AiGeneratedBadge } from "./AiGeneratedBadge";
 
 interface TicketListProps {
   tickets: BugTicket[];
@@ -35,6 +36,7 @@ export function TicketList({ tickets, selectedId, onSelect }: TicketListProps) {
             <span className="ticket-card-badges">
               <StatusBadge status={ticket.status} />
               <SeverityBadge severity={ticket.severity} />
+              {ticket.aiGenerated && <AiGeneratedBadge />}
             </span>
           </button>
         );

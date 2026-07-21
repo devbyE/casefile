@@ -378,6 +378,12 @@
   border-color: var(--border);
 }
 
+.badge-ai-generated {
+  color: var(--accent);
+  background: var(--active-bg);
+  border-color: var(--accent);
+}
+
 .badge-status-open {
   color: #71717a;
   background: #f4f4f5;

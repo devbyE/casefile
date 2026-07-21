@@ -7,6 +7,7 @@
 import type { BugTicket } from "../types/bugTicket";
 import { StatusBadge } from "./StatusBadge";
 import { SeverityBadge } from "./SeverityBadge";
+import { AiGeneratedBadge } from "./AiGeneratedBadge";
 import { ReplayTimeline } from "./ReplayTimeline";
 
 interface TicketDetailsProps {
@@ -32,6 +33,7 @@ export function TicketDetails({ ticket }: TicketDetailsProps) {
           <StatusBadge status={ticket.status} />
           <SeverityBadge severity={ticket.severity} />
           <span className="badge badge-category">{ticket.category}</span>
+          {ticket.aiGenerated && <AiGeneratedBadge />}
         </div>
       </div>
 

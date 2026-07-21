@@ -27,22 +27,24 @@ describe("Casefile app", () => {
   });
 
   /**
-   * Verify that every seeded case is available in the ticket list.
-   * Showing all four cases ensures the list is not dropping sample data.
+   * Verify that every seeded case and the generated case are available in the ticket list.
+   * The fifth case reflects the generated ticket loaded alongside the four samples.
    *
    * Author: E.W.
    */
-  test("renders all four sample cases in the ticket list", () => {
+  test("renders all sample and generated cases in the ticket list", () => {
     renderCasefile();
 
     const ticketList = screen.getByRole("navigation", { name: "Bug tickets" });
     const ticketButtons = within(ticketList).getAllByRole("button");
 
-    expect(ticketButtons).toHaveLength(4);
+    expect(ticketButtons).toHaveLength(5);
     expect(ticketList).toHaveTextContent("BRS-001");
     expect(ticketList).toHaveTextContent("BRS-002");
     expect(ticketList).toHaveTextContent("BRS-003");
     expect(ticketList).toHaveTextContent("BRS-004");
+    expect(ticketList).toHaveTextContent("DASH-0012");
+    expect(ticketList).toHaveTextContent("AI generated");
   });
 
   /**
@@ -75,8 +77,8 @@ describe("Casefile app", () => {
   });
 
   /**
-   * Verify the statistics strip reports the number of seeded cases.
-   * The total gives users an immediate check on the scope of the case queue.
+   * Verify the statistics strip reports the number of loaded cases.
+   * The total includes the generated case and gives users an immediate check on queue scope.
    *
    * Author: E.W.
    */
@@ -85,7 +87,7 @@ describe("Casefile app", () => {
 
     const stats = screen.getByRole("region", { name: "Case statistics" });
 
-    expect(stats).toHaveTextContent("4 cases");
+    expect(stats).toHaveTextContent("5 cases");
   });
 
   /**

@@ -33,4 +33,7 @@ export interface BugTicket {
   resolutionNotes: string;
   timeline: TimelineStep[];
   tags: string[];
+  // Marks tickets produced by the AI generation script so the UI can show a badge.
+  // Optional keeps existing sample tickets unchanged.
+  aiGenerated?: boolean;
 }
