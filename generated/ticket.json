@@ -1,0 +1,38 @@
+{
+  "id": "DASH-0012",
+  "title": "Dashboard total does not match sum of line items (expected 125, received 150)",
+  "status": "open",
+  "severity": "high",
+  "category": "aggregation/calculation",
+  "summary": "Automated test 'Dashboard total matches the sum of line items' failed: expected dashboard total 125 but component returned 150. Indicates a mismatch between displayed total and underlying line-item aggregation.",
+  "problem": "The dashboard's reported total differs from the sum of its line items. The unit test asserts a total of 125 but the system produced 150. This could indicate double-counting, incorrect filtering, inclusion of extra records, or a mis-aggregation in the total calculation logic.",
+  "expectedBehavior": "Dashboard total should equal the arithmetic sum of visible line items (125 for the provided test dataset).",
+  "actualBehavior": "Dashboard reported a total of 150 while the sum of line items in the test dataset is 125.",
+  "stepsToReproduce": [
+    "Checkout current branch/commit that contains the failing test.",
+    "Run the automated unit test suite or run the specific test: 'Dashboard total matches the sum of line items'.",
+    "Observe test failure: Expected 125, Received 150.",
+    "Inspect rendered dashboard and line items in the test harness to confirm displayed values (confirm line items sum to 125 while dashboard total shows 150)."
+  ],
+  "environment": "Automated unit test environment / CI test run (test name: 'Dashboard total matches the sum of line items'). Specific OS, runtime, and branch not provided in failure output.",
+  "rootCause": "Not yet identified; pending investigation. Current test output only shows a sum mismatch and does not isolate whether the cause is data duplication, incorrect filtering, aggregation bug, or UI display issue.",
+  "fixSummary": "Pending. No fix applied yet; requires investigation to determine root cause and corrective change.",
+  "resolutionNotes": "Pending verification. After investigation, document root cause and the code changes made (or test/data fixes) and update this ticket.",
+  "timeline": [
+    {
+      "label": "2026-07-21 Test Failure",
+      "detail": "Automated test 'Dashboard total matches the sum of line items' failed in CI: expected 125 but received 150."
+    },
+    {
+      "label": "2026-07-21 Triage",
+      "detail": "Issue logged as high priority aggregation mismatch. Investigation assigned; need to reproduce locally and inspect aggregation code and filters."
+    }
+  ],
+  "tags": [
+    "dashboard",
+    "aggregation",
+    "sum-mismatch",
+    "unit-test-failure",
+    "investigation-required"
+  ]
+}
